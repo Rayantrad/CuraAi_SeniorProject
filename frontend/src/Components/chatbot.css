@@ -1,0 +1,39 @@
+/* Thinking indicator styles */
+.thinking-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+  animation: thinking-pulse 1.6s infinite;
+  height: 22px;
+  pointer-events: none;
+}
+
+.thinking-indicator .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  display: inline-block;
+  animation: thinking-dots 1.2s infinite;
+}
+
+.thinking-indicator .dot:nth-child(1) { animation-delay: 0s; }
+.thinking-indicator .dot:nth-child(2) { animation-delay: 0.12s; }
+.thinking-indicator .dot:nth-child(3) { animation-delay: 0.24s; }
+
+@keyframes thinking-dots {
+  0% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-4px); opacity: 1; }
+  60% { transform: translateY(0); opacity: 0.6; }
+  100% { transform: translateY(0); opacity: 0.4; }
+}
+
+@keyframes thinking-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(16,185,129, 0.18); }
+  70% { box-shadow: 0 0 0 8px rgba(16,185,129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16,185,129, 0); }
+}
