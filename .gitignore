@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Production builds
+build/
+dist/
+
+# Security & Environment keys
+.env
+**/.env
+*.map
+**/*.map
+
+# Miscellaneous
+.DS_Store
