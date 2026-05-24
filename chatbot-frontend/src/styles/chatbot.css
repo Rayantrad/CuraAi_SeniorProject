@@ -1,0 +1,337 @@
+/* ============================================================
+   MedicalChatbot — Minimal CSS
+   Only things Tailwind cannot do: keyframes + fixed positioning
+   All visual styling lives in the components via Tailwind.
+   ============================================================ */
+
+/* ── Window positioning ─────────────────────────────────────── */
+.cb-window {
+  position: fixed;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: cb-scale-in 0.26s cubic-bezier(0.34, 1.2, 0.64, 1) both;
+}
+
+/* All modes = fullscreen — no widget behavior */
+.cb-window--compact,
+.cb-window--expanded,
+.cb-window--fullscreen {
+  inset: 0;
+  width: 100vw;
+  max-width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+/* ── FAB ─────────────────────────────────────────────────────── */
+.cb-fab-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid rgba(16, 185, 129, 0.4);
+  animation: cb-pulse-ring 3s ease-out infinite;
+  pointer-events: none;
+}
+
+/* ── Scrollbar ───────────────────────────────────────────────── */
+.cb-messages::-webkit-scrollbar {
+  width: 8px;
+}
+
+.cb-messages::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+.cb-messages::-webkit-scrollbar-thumb {
+  background: #10b981;
+  border-radius: 10px;
+  border: 2px solid #f1f5f9;
+}
+
+.cb-messages::-webkit-scrollbar-thumb:hover {
+  background: #059669;
+}
+
+/* ── Speaking Indicator Animation ───────────────────────────── */
+@keyframes cb-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cb-rotate {
+  animation: cb-rotate 2s linear infinite;
+}
+
+@keyframes cb-pulse-speaking {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(1.1);
+    opacity: 0.7;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.cb-pulse-speaking {
+  animation: cb-pulse-speaking 1.5s ease-in-out infinite;
+}
+
+/* ── DOT BASE STYLE (FIX ADDED) ─────────────────────────────── */
+.cb-dot-1,
+.cb-dot-2,
+.cb-dot-3 {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+}
+
+/* ── Keyframes ───────────────────────────────────────────────── */
+@keyframes cb-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.93) translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes cb-pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes cb-pulse-dot {
+
+  0%,
+  80%,
+  100% {
+    transform: scale(0.45);
+    opacity: 0.3;
+  }
+
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes cb-blink {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes cb-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cb-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── Utility animations ─────────────────────────────────────── */
+.cb-slide-up {
+  animation: cb-slide-up 0.22s ease-out both;
+}
+
+.cb-fade-in {
+  animation: cb-fade-in 0.35s ease both;
+}
+
+.cb-dot-1 {
+  animation: cb-pulse-dot 1.4s -0.32s infinite ease-in-out both;
+}
+
+.cb-dot-2 {
+  animation: cb-pulse-dot 1.4s -0.16s infinite ease-in-out both;
+}
+
+.cb-dot-3 {
+  animation: cb-pulse-dot 1.4s 0s infinite ease-in-out both;
+}
+
+.cb-blink {
+  animation: cb-blink 3s ease-in-out infinite;
+}
+
+/* ── Dragging state ─────────────────────────────────────────── */
+.cb-dragging {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+.cb-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+  pointer-events: auto;
+}
+
+/* ============================================================
+   PREMIUM THINKING INDICATOR START
+   Fully isolated — no global selectors, no z-index changes,
+   no layout/drag/resize interference. All GPU-safe.
+   ============================================================ */
+
+/* ── Thinking bubble glow (GPU-safe via pseudo-element) ─────── */
+.cb-thinking-bubble::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 18px 18px 18px 6px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(13, 148, 136, 0.15));
+  animation: cb-thinking-glow 3s ease-in-out infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@keyframes cb-thinking-glow {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.02);
+  }
+}
+
+/* ── Stethoscope icon breathing pulse ────────────────────────── */
+@keyframes cb-thinking-icon-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.85;
+  }
+}
+
+.cb-thinking-icon {
+  animation: cb-thinking-icon-pulse 2.5s ease-in-out infinite;
+}
+
+/* ── Wave dot animation (staggered vertical bounce) ──────────── */
+@keyframes cb-thinking-wave {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+.cb-thinking-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #10b981, #0d9488);
+  animation: cb-thinking-wave 1.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.cb-thinking-dot:nth-child(1) { animation-delay: 0s; }
+.cb-thinking-dot:nth-child(2) { animation-delay: 0.2s; }
+.cb-thinking-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* ── Smooth slide-up entry ───────────────────────────────────── */
+@keyframes cb-thinking-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cb-thinking-enter {
+  animation: cb-thinking-fade-in 0.35s ease-out both;
+}
+
+/* ── Subtle shimmer progress bar ─────────────────────────────── */
+@keyframes cb-thinking-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+.cb-thinking-shimmer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 0 0 16px 4px;
+  pointer-events: none;
+}
+
+.cb-thinking-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.4), transparent);
+  animation: cb-thinking-shimmer 2s ease-in-out infinite;
+}
+
+/* ============================================================
+   PREMIUM THINKING INDICATOR END
+   ============================================================ */
