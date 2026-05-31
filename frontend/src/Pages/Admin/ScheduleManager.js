@@ -8,8 +8,8 @@ const ScheduleManager = () => {
 
   // Date State
   const [currentDate, setCurrentDate] = useState(new Date());
- // Change this line:
-const [selectedDoctorId, setSelectedDoctorId] = useState("");
+  // Change this line:
+  const [selectedDoctorId, setSelectedDoctorId] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
   const year = currentDate.getFullYear();
@@ -24,7 +24,7 @@ const [selectedDoctorId, setSelectedDoctorId] = useState("");
 
 
   const hasInteracted = useRef(false); // Track if user manually cleared
-  
+
   // 1. Auto-select only on initial load
   useEffect(() => {
     if (allDoctors.length > 0 && selectedDoctorId === "" && !hasInteracted.current) {
@@ -34,7 +34,7 @@ const [selectedDoctorId, setSelectedDoctorId] = useState("");
       fetchDoctorSchedule(firstDoc.DoctorID);
     }
   }, [allDoctors, selectedDoctorId, fetchDoctorSchedule]);
-  
+
   // 2. The Reset Function for the "X" button
   const handleClear = () => {
     hasInteracted.current = true; // Mark that user wants it empty
@@ -105,79 +105,79 @@ const [selectedDoctorId, setSelectedDoctorId] = useState("");
 
 
 
-      <div className="relative w-full md:w-96">
-      <div className="relative w-72 md:w-80">
-  <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+        <div className="relative w-full md:w-96">
+          <div className="relative w-72 md:w-80">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
 
-  <input
-    type="text"
-    value={searchTerm}
-    onFocus={(e) => {
-      setShowDropdown(true);
-      e.target.select(); // Highlight text instead of deleting
-    }}
-    onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
-    onChange={(e) => {
-      setSearchTerm(e.target.value);
-      setShowDropdown(true);
-      if (e.target.value === "") setSelectedDoctorId(""); 
-    }}
-    placeholder="Select or Search Doctor..."
-    className="w-full pl-12 pr-12 py-3.5 bg-white rounded-2xl border border-slate-200 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all font-bold text-slate-700 shadow-sm cursor-pointer"
-  />
+            <input
+              type="text"
+              value={searchTerm}
+              onFocus={(e) => {
+                setShowDropdown(true);
+                e.target.select(); // Highlight text instead of deleting
+              }}
+              onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setShowDropdown(true);
+                if (e.target.value === "") setSelectedDoctorId("");
+              }}
+              placeholder="Select or Search Doctor..."
+              className="w-full pl-12 pr-12 py-3.5 bg-white rounded-2xl border border-slate-200 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all font-bold text-slate-700 shadow-sm cursor-pointer"
+            />
 
-  {/* The X button: Fixed to trigger handleClear */}
-  {searchTerm && (
-    <button
-      type="button"
-      onClick={handleClear}
-      className="absolute right-10 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 transition-colors z-10"
-    >
-      <span className="text-xl font-bold">×</span>
-    </button>
-  )}
+            {/* The X button: Fixed to trigger handleClear */}
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={handleClear}
+                className="absolute right-10 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 transition-colors z-10"
+              >
+                <span className="text-xl font-bold">×</span>
+              </button>
+            )}
 
-  <button 
-    type="button"
-    onClick={toggleDropdown}
-    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-500 transition-colors"
-  >
-    <ChevronDown size={18} className={`transition-transform ${showDropdown ? 'rotate-180' : ''}`} />
-  </button>
-</div>
-
-  {/* Dropdown Results */}
-  {showDropdown && filteredDoctors.length > 0 && (
-    <div className="absolute top-full left-0 z-50 w-full mt-2 bg-white border border-slate-100 rounded-2xl shadow-xl max-h-60 overflow-y-auto">
-      {filteredDoctors.map(doc => (
-        <div
-          key={doc.DoctorID}
-          onMouseDown={() => {
-            handleDoctorSelect(doc.DoctorID);
-            setSearchTerm(`Dr. ${doc.FirstName} ${doc.LastName}`);
-            setShowDropdown(false);
-          }}
-          className="p-3 hover:bg-slate-50 cursor-pointer flex items-center gap-3 border-b border-slate-50 last:border-0"
-        >
-          <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 font-bold text-xs">
-            {doc.FirstName[0]}
+            <button
+              type="button"
+              onClick={toggleDropdown}
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-500 transition-colors"
+            >
+              <ChevronDown size={18} className={`transition-transform ${showDropdown ? 'rotate-180' : ''}`} />
+            </button>
           </div>
-          <span className="font-semibold text-slate-700">Dr. {doc.FirstName} {doc.LastName}</span>
+
+          {/* Dropdown Results */}
+          {showDropdown && filteredDoctors.length > 0 && (
+            <div className="absolute top-full left-0 z-50 w-full mt-2 bg-white border border-slate-100 rounded-2xl shadow-xl max-h-60 overflow-y-auto">
+              {filteredDoctors.map(doc => (
+                <div
+                  key={doc.DoctorID}
+                  onMouseDown={() => {
+                    handleDoctorSelect(doc.DoctorID);
+                    setSearchTerm(`Dr. ${doc.FirstName} ${doc.LastName}`);
+                    setShowDropdown(false);
+                  }}
+                  className="p-3 hover:bg-slate-50 cursor-pointer flex items-center gap-3 border-b border-slate-50 last:border-0"
+                >
+                  <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 font-bold text-xs">
+                    {doc.FirstName[0]}
+                  </div>
+                  <span className="font-semibold text-slate-700">Dr. {doc.FirstName} {doc.LastName}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
-      ))}
-    </div>
-  )}
-</div>
 
         <button
           onClick={handleDownloadPDF}
-          disabled={!selectedDoctorId} 
-          
-    className="flex items-center gap-2 bg-slate-900 text-white px-8 py-3.5 rounded-2xl font-bold hover:bg-slate-800 transition-all shadow-lg shadow-slate-200 disabled:opacity-50 disabled:cursor-not-allowed"
-     >
+          disabled={!selectedDoctorId}
+
+          className="flex items-center gap-2 bg-slate-900 text-white px-8 py-3.5 rounded-2xl font-bold hover:bg-slate-800 transition-all shadow-lg shadow-slate-200 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
           <Download size={18} /> Export PDF
         </button>
-        
+
       </div>
       {/* Everything inside this DIV will be in your PDF */}
       <div id="full-report" className="bg-white p-8 rounded-[2.5rem] border border-slate-100">
@@ -193,54 +193,67 @@ const [selectedDoctorId, setSelectedDoctorId] = useState("");
           {/* Left Sidebar: Weekly Availability */}
           {/* Left Side: Regular Hours (Included in PDF now) */}
           <div className="lg:col-span-1 space-y-6">
+          <div>
+      <span className="px-3 py-1 rounded-full bg-emerald-50 text-[9px] font-black uppercase tracking-[0.15em] text-emerald-600 border border-emerald-100">
+        Active Timetable
+      </span>
+      {/*  This renders the Doctor's name flawlessly inside the calendar column */}
+      <h2 className="text-2xl font-black text-slate-900 tracking-tight mt-2">
+        {searchTerm}
+      </h2>
+    </div>
+            
+
             <div className="bg-slate-50 p-6 rounded-[2rem] border border-slate-100">
               <h3 className="text-lg font-black text-slate-800 mb-4 flex items-center gap-2">
                 <Clock className="text-emerald-500" size={20} /> Regular Hours
               </h3>
               <div className="space-y-3">
-  {!selectedDoctorId ? (
-    /* Empty state for sidebar when no doctor is selected */
-    <div className="py-8 flex flex-col items-center justify-center border-2 border-dashed border-slate-100 rounded-2xl">
-      <Clock size={24} className="text-slate-200 mb-2" />
-      <p className="text-[10px] font-bold text-slate-300 uppercase tracking-wider">Select a doctor</p>
-    </div>
-  ) : selectedDoctorSchedule?.weekly?.length > 0 ? (
-    /* Actual weekly slots */
-    selectedDoctorSchedule.weekly.map((slot, idx) => (
-      <div 
-        key={idx} 
-        className="flex justify-between items-center p-3 bg-white rounded-xl border border-slate-100 shadow-sm hover:border-emerald-100 transition-colors"
-      >
-        <span className="font-bold text-slate-600 text-sm">{slot.DayOfWeek}</span>
-        <span className="text-xs font-black text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">
-          {slot.StartTime.substring(0, 5)} - {slot.EndTime.substring(0, 5)}
-        </span>
-      </div>
-    ))
-  ) : (
-    /* Case where doctor is selected but has no hours set */
-    <p className="text-sm text-slate-400 italic text-center py-4 bg-slate-50 rounded-xl">
-      No hours set
-    </p>
-  )}
-</div>
+                {!selectedDoctorId ? (
+                  /* Empty state for sidebar when no doctor is selected */
+                  <div className="py-8 flex flex-col items-center justify-center border-2 border-dashed border-slate-100 rounded-2xl">
+                    <Clock size={24} className="text-slate-200 mb-2" />
+                    <p className="text-[10px] font-bold text-slate-300 uppercase tracking-wider">Select a doctor</p>
+                  </div>
+                ) : selectedDoctorSchedule?.weekly?.length > 0 ? (
+                  /* Actual weekly slots */
+                  selectedDoctorSchedule.weekly.map((slot, idx) => (
+                    <div
+                      key={idx}
+                      className="flex justify-between items-center p-3 bg-white rounded-xl border border-slate-100 shadow-sm hover:border-emerald-100 transition-colors"
+                    >
+                      <span className="font-bold text-slate-600 text-sm">{slot.DayOfWeek}</span>
+                      <span className="text-xs font-black text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">
+                        {slot.StartTime.substring(0, 5)} - {slot.EndTime.substring(0, 5)}
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  /* Case where doctor is selected but has no hours set */
+                  <p className="text-sm text-slate-400 italic text-center py-4 bg-slate-50 rounded-xl">
+                    No hours set
+                  </p>
+                )}
+              </div>
             </div>
           </div>
 
           {/* Right Content: Calendar */}
           <div className="lg:col-span-3">
-          {!selectedDoctorId ? (
-    /* THE EMPTY STATE PLACEHOLDER */
-    <div className="flex flex-col items-center justify-center py-32 border-4 border-dashed border-slate-100 rounded-[40px]">
-      <div className="bg-slate-50 p-8 rounded-full mb-6 text-slate-200">
-        <CalIcon size={64} strokeWidth={1.5} />
-      </div>
-      <h2 className="text-2xl font-black text-slate-400">No Practitioner Selected</h2>
-      <p className="text-slate-400 font-medium max-w-xs text-center mt-2">
-        Please search and select a doctor above to view their monthly availability and appointments.
-      </p>
-    </div>
-  ): (
+
+            
+            {!selectedDoctorId ? (
+              /* THE EMPTY STATE PLACEHOLDER */
+              <div className="flex flex-col items-center justify-center py-32 border-4 border-dashed border-slate-100 rounded-[40px]">
+                <div className="bg-slate-50 p-8 rounded-full mb-6 text-slate-200">
+                  <CalIcon size={64} strokeWidth={1.5} />
+                </div>
+                <h2 className="text-2xl font-black text-slate-400">No Practitioner Selected</h2>
+                <p className="text-slate-400 font-medium max-w-xs text-center mt-2">
+                  Please search and select a doctor above to view their monthly availability and appointments.
+                </p>
+              </div>
+            ) : (
               <div id="printable-schedule" className="bg-white p-4 rounded-[2.5rem] border border-slate-100 shadow-xl shadow-emerald-100/10 overflow-hidden">
 
                 {/* Month Navigation */}

@@ -21,7 +21,7 @@ const AboutUs = () => {
         {
             icon: Microscope,
             title: "Smart Matching",
-            desc: "Doctor recommendations based on your history, preferences, and clinical needs.",
+            desc: "Doctor recommendations based on your symptoms.",
         },
         {
             icon: CreditCard,

@@ -69,33 +69,33 @@ const AppointmentHistory = () => {
 
 
 
-const filteredData = useMemo(() => {
-    return hydratedData.filter(appt => {
-        const status = appt.Status?.trim();
-        const apptDate = new Date(appt.Date);
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
+    const filteredData = useMemo(() => {
+        return hydratedData.filter(appt => {
+            const status = appt.Status?.trim();
+            const apptDate = new Date(appt.Date);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
 
-        const diffTime = apptDate - today;
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            const diffTime = apptDate - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-        // Existing Tab Filters
-        let matchesTab = true;
-        if (activeFilter === 'Upcoming') matchesTab = status === 'Scheduled';
-        else if (activeFilter === 'This Week') matchesTab = status === 'Scheduled' && diffDays >= 0 && diffDays <= 7;
-        else if (activeFilter === 'History') matchesTab = status === 'Completed' || status === 'Cancelled';
+            // Existing Tab Filters
+            let matchesTab = true;
+            if (activeFilter === 'Upcoming') matchesTab = status === 'Scheduled';
+            else if (activeFilter === 'This Week') matchesTab = status === 'Scheduled' && diffDays >= 0 && diffDays <= 7;
+            else if (activeFilter === 'History') matchesTab = status === 'Completed' || status === 'Cancelled';
 
-        // New Search Filter[cite: 3]
-        const searchLower = searchQuery.toLowerCase();
-        const matchesSearch = 
-            appt.DoctorName?.toLowerCase().includes(searchLower) ||
-            appt.Specialization?.toLowerCase().includes(searchLower) ||
-            appt.FinalDiagnosis?.toLowerCase().includes(searchLower) ||
-            appt.Title?.toLowerCase().includes(searchLower);
+            // New Search Filter[cite: 3]
+            const searchLower = searchQuery.toLowerCase();
+            const matchesSearch =
+                appt.DoctorName?.toLowerCase().includes(searchLower) ||
+                appt.Specialization?.toLowerCase().includes(searchLower) ||
+                appt.FinalDiagnosis?.toLowerCase().includes(searchLower) ||
+                appt.Title?.toLowerCase().includes(searchLower);
 
-        return matchesTab && matchesSearch;
-    });
-}, [hydratedData, activeFilter, searchQuery]);
+            return matchesTab && matchesSearch;
+        });
+    }, [hydratedData, activeFilter, searchQuery]);
 
 
     const stats = {
@@ -112,90 +112,89 @@ const filteredData = useMemo(() => {
 
                 {/* Header & Combined Filters */}
                 {/* Header & Unified Filter */}
-              {/* Replace your Header & Unified Filter section with this */}
-{/* Header & Unified Filter Section */}
-<div className="flex flex-col gap-6 mb-16">
-    {/* ZONE 1: Hero Header */}
-    <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slate-100">
-        <div className="space-y-1">
-            
-            <h1 className="text-6xl font-black text-slate-900 tracking-tighter leading-none">
-                Appointments <span className="text-emerald-400">History</span>
-            </h1>
-            <p className="text-xs font-bold pt-3 text-slate-400 max-w-md">
-                View your clinical records, track upcoming visits.
-            </p>
-        </div>
-    </div>
+                {/* Replace your Header & Unified Filter section with this */}
+                {/* Header & Unified Filter Section */}
+                <div className="flex flex-col gap-6 mb-16">
+                    {/* ZONE 1: Hero Header */}
+                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slate-100">
+                        <div className="space-y-1">
 
-    {/* ZONE 2: Premium Stats Grid */}
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <StatCard icon={<MdHistory />} label="Total Records" value={stats.total} theme="blue" />
-        <StatCard icon={<MdAccessTime />} label="Scheduled" value={stats.upcoming} theme="emerald" />
-        <StatCard icon={<MdCheckCircle />} label="Successful" value={stats.completed} theme="cyan" />
-    </div>
+                            <h1 className="text-6xl font-black text-slate-900 tracking-tighter leading-none">
+                                Appointments <span className="text-emerald-400">History</span>
+                            </h1>
+                            <p className="text-xs font-bold pt-3 text-slate-400 max-w-md">
+                                View your clinical records, track upcoming visits.
+                            </p>
+                        </div>
+                    </div>
 
-    {/* ZONE 3: Action Glass-Bar (Search & Filters) */}
-    <div className="relative group ">
-        {/* Subtle Background Glow */}
-        <div className="absolute -inset-1 bg-gradient-to-r from-emerald-100 to-blue-100 rounded-[3rem] blur opacity-25 group-hover:opacity-40 transition duration-1000"></div>
-        
-        <div className="relative flex flex-col lg:flex-row items-center justify-between gap-6 bg-white/80 backdrop-blur-xl p-4 rounded-[2.5rem] border border-white shadow-xl shadow-slate-200/50">
-            
-            {/* Search Container */}
-            <div className="relative w-full lg:w-[450px]">
-                <div className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-300 pointer-events-none group-focus-within:text-emerald-500 transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    {/* ZONE 2: Premium Stats Grid */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                        <StatCard icon={<MdHistory />} label="Total Records" value={stats.total} theme="blue" />
+                        <StatCard icon={<MdAccessTime />} label="Scheduled" value={stats.upcoming} theme="emerald" />
+                        <StatCard icon={<MdCheckCircle />} label="Successful" value={stats.completed} theme="cyan" />
+                    </div>
+
+                    {/* ZONE 3: Action Glass-Bar (Search & Filters) */}
+                    <div className="relative group ">
+                        {/* Subtle Background Glow */}
+                        <div className="absolute -inset-1 bg-gradient-to-r from-emerald-100 to-blue-100 rounded-[3rem] blur opacity-25 group-hover:opacity-40 transition duration-1000"></div>
+
+                        <div className="relative flex flex-col lg:flex-row items-center justify-between gap-6 bg-white/80 backdrop-blur-xl p-4 rounded-[2.5rem] border border-white shadow-xl shadow-slate-200/50">
+
+                            {/* Search Container */}
+                            <div className="relative w-full lg:w-[450px]">
+                                <div className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-300 pointer-events-none group-focus-within:text-emerald-500 transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+                                </div>
+
+                                <input
+                                    type="text"
+                                    placeholder="Search by doctor, specialization, or diagnosis..."
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    className="w-full bg-slate-50/50 border-none rounded-[1.8rem] pl-14 pr-12 py-5 text-[13px] font-bold text-slate-700 placeholder:text-slate-400 focus:ring-4 focus:ring-emerald-500/5 focus:bg-white transition-all shadow-inner"
+                                />
+
+                                {/* Clear "X" Button */}
+                                <AnimatePresence>
+                                    {searchQuery && (
+                                        <motion.button
+                                            initial={{ opacity: 0, x: 10 }}
+                                            animate={{ opacity: 1, x: 0 }}
+                                            exit={{ opacity: 0, x: 10 }}
+                                            onClick={() => setSearchQuery('')}
+                                            className="absolute right-4 top-4 -translate-y-1/2 p-2 bg-slate-200/50 hover:bg-rose-500 hover:text-white text-slate-500 rounded-xl transition-all"
+                                        >
+                                            <MdClose size={16} />
+                                        </motion.button>
+                                    )}
+                                </AnimatePresence>
+                            </div>
+
+                            {/* Filter Tabs */}
+                            <div className="flex bg-slate-100/50 p-1.5 rounded-[2rem] border border-slate-100 w-full lg:w-auto overflow-x-auto no-scrollbar">
+                                {[
+                                    { id: 'All Activity', label: 'All' },
+                                    { id: 'Upcoming', label: 'Upcoming' },
+                                    { id: 'This Week', label: 'This Week' },
+                                    { id: 'History', label: 'Completed' }
+                                ].map((tab) => (
+                                    <button
+                                        key={tab.id}
+                                        onClick={() => setActiveFilter(tab.id)}
+                                        className={`whitespace-nowrap px-8 py-3.5 rounded-[1.6rem] text-[10px] font-black uppercase tracking-widest transition-all duration-500 ${activeFilter === tab.id
+                                                ? 'bg-white text-emerald-500 shadow-md scale-[1.02] ring-1 ring-slate-100'
+                                                : 'text-slate-400 hover:text-slate-600 hover:bg-white/40'
+                                            }`}
+                                    >
+                                        {tab.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                
-                <input 
-                    type="text"
-                    placeholder="Search by doctor, specialization, or diagnosis..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full bg-slate-50/50 border-none rounded-[1.8rem] pl-14 pr-12 py-5 text-[13px] font-bold text-slate-700 placeholder:text-slate-400 focus:ring-4 focus:ring-emerald-500/5 focus:bg-white transition-all shadow-inner"
-                />
-
-                {/* Clear "X" Button */}
-                <AnimatePresence>
-                    {searchQuery && (
-                        <motion.button
-                            initial={{ opacity: 0, x: 10 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: 10 }}
-                            onClick={() => setSearchQuery('')}
-                            className="absolute right-4 top-4 -translate-y-1/2 p-2 bg-slate-200/50 hover:bg-rose-500 hover:text-white text-slate-500 rounded-xl transition-all"
-                        >
-                            <MdClose size={16} />
-                        </motion.button>
-                    )}
-                </AnimatePresence>
-            </div>
-
-            {/* Filter Tabs */}
-            <div className="flex bg-slate-100/50 p-1.5 rounded-[2rem] border border-slate-100 w-full lg:w-auto overflow-x-auto no-scrollbar">
-                {[
-                    { id: 'All Activity', label: 'All' },
-                    { id: 'Upcoming', label: 'Upcoming' },
-                    { id: 'This Week', label: 'This Week' },
-                    { id: 'History', label: 'Completed' }
-                ].map((tab) => (
-                    <button
-                        key={tab.id}
-                        onClick={() => setActiveFilter(tab.id)}
-                        className={`whitespace-nowrap px-8 py-3.5 rounded-[1.6rem] text-[10px] font-black uppercase tracking-widest transition-all duration-500 ${
-                            activeFilter === tab.id
-                                ? 'bg-white text-emerald-500 shadow-md scale-[1.02] ring-1 ring-slate-100'
-                                : 'text-slate-400 hover:text-slate-600 hover:bg-white/40'
-                        }`}
-                    >
-                        {tab.label}
-                    </button>
-                ))}
-            </div>
-        </div>
-    </div>
-</div>
                 {/* List Container */}
                 <div className="flex flex-col gap-6">
                     {filteredData.length > 0 ? (
@@ -257,7 +256,7 @@ const StatCard = ({ icon, label, value, theme }) => {
 
     return (
         <div className={`group relative overflow-hidden bg-white/60 backdrop-blur-md p-8 rounded-[2.5rem] border ${t.border} shadow-[0_8px_30px_rgb(0,0,0,0.02)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.05)] ${t.glow} transition-all duration-500 hover:-translate-y-1`}>
-            
+
             {/* Subtle Inner Glow Decoration */}
             <div className={`absolute -right-4 -top-4 w-24 h-24 bg-gradient-to-br ${t.accent} opacity-[0.03] rounded-full blur-2xl group-hover:opacity-10 transition-opacity`} />
 
@@ -275,12 +274,12 @@ const StatCard = ({ icon, label, value, theme }) => {
                         <p className="text-3xl font-black text-slate-900 tracking-tight leading-none">
                             {value}
                         </p>
-                      
+
                     </div>
                 </div>
             </div>
-            
-            </div>
+
+        </div>
     );
 };
 
@@ -324,15 +323,15 @@ const AppointmentCard = ({ appt, onOpenPrescription, onCancel, onDeleteRecord })
     //     if (currentStatus !== 'scheduled' || !appt.CreatedAt) {
     //         return { canCancel: false, timeLeft: "" };
     //     }
-    
+
     //     const now = new Date();
     //     const bookingTime = new Date(appt.CreatedAt);
-        
+
     //     // 2. Rule: 24h Grace Period (Matching Backend)
     //     const msPassed = now.getTime() - bookingTime.getTime();
     //     const totalAllowedMs = 24 * 60 * 60 * 1000;
     //     const isWithin24h = msPassed <= totalAllowedMs;
-    
+
     //     // 3. Rule: 2h Before Appointment (Matching Backend)
     //     // We handle the date string safely here
     //     const cleanDate = appt.Date.split('T')[0];
@@ -340,15 +339,15 @@ const AppointmentCard = ({ appt, onOpenPrescription, onCancel, onDeleteRecord })
     //     const msUntilAppt = apptFullDateTime.getTime() - now.getTime();
     //     const twoHoursMs = 2 * 60 * 60 * 1000;
     //     const isTooClose = msUntilAppt < twoHoursMs;
-    
+
     //     // 4. Combined Decision
     //     const canCancel = isWithin24h && !isTooClose;
-    
+
     //     // 5. Countdown for UI
     //     const msLeft = totalAllowedMs - msPassed;
     //     const hoursLeft = Math.max(0, Math.floor(msLeft / (1000 * 60 * 60)));
     //     const minsLeft = Math.max(0, Math.floor((msLeft % (1000 * 60 * 60)) / (1000 * 60)));
-    
+
     //     return {
     //         canCancel: canCancel,
     //         timeLeft: msLeft > 0 ? `${hoursLeft}h ${minsLeft}m` : "Expired",
@@ -360,25 +359,25 @@ const AppointmentCard = ({ appt, onOpenPrescription, onCancel, onDeleteRecord })
 
     const cancelInfo = useMemo(() => {
         const currentStatus = status?.toLowerCase();
-        
+
         // Guard: If not scheduled or no creation date, can't cancel
         if (currentStatus !== 'scheduled' || !appt.CreatedAt) {
             return { canCancel: false };
         }
-    
+
         const now = new Date();
         const bookingTime = new Date(appt.CreatedAt);
-        
+
         // 1. 24h Grace Period Logic
         const msPassedSinceBooking = now.getTime() - bookingTime.getTime();
         const isWithin24h = msPassedSinceBooking <= 24 * 60 * 60 * 1000;
-    
+
         // 2. 2h Notice Logic (using T format for ISO safety)
         const cleanDate = appt.Date.split('T')[0];
         const apptFullDateTime = new Date(`${cleanDate}T${appt.Time}`);
         const msUntilAppt = apptFullDateTime.getTime() - now.getTime();
         const isTooClose = msUntilAppt < 2 * 60 * 60 * 1000;
-    
+
         // Final Boolean: Must be within 24h of booking AND more than 2h before appointment
         return {
             canCancel: isWithin24h && !isTooClose
@@ -391,24 +390,24 @@ const AppointmentCard = ({ appt, onOpenPrescription, onCancel, onDeleteRecord })
     //     if (status?.toLowerCase() !== 'scheduled') {
     //         return { canCancel: false, message: "" };
     //     }
-    
+
     //     const now = new Date();
     //     // 2. Construct Appointment Date/Time
     //     const cleanDate = appt.Date.split('T')[0];
     //     const apptFullDateTime = new Date(`${cleanDate}T${appt.Time}`);
-        
+
     //     const msUntilAppt = apptFullDateTime.getTime() - now.getTime();
     //     const twoHoursMs = 2 * 60 * 60 * 1000;
-    
+
     //     // 3. The Decision
     //     const canCancel = msUntilAppt >= twoHoursMs;
-    
+
     //     return {
     //         canCancel: canCancel,
     //         message: canCancel ? "" : "Too close to appointment time"
     //     };
     // }, [appt.Date, appt.Time, status]);
-    
+
     const { daysRemaining, isToday } = useMemo(() => {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
@@ -543,8 +542,8 @@ const AppointmentCard = ({ appt, onOpenPrescription, onCancel, onDeleteRecord })
                             onClick={onCancel}
                             disabled={!cancelInfo.canCancel}
                             className={`w-full xl:w-auto px-8 py-4 text-[10px] font-black uppercase tracking-widest rounded-2xl transition-all border text-center
-                                ${cancelInfo.canCancel 
-                                    ? "text-rose-500 border-rose-200 hover:bg-rose-500 hover:text-white cursor-pointer" 
+                                ${cancelInfo.canCancel
+                                    ? "text-rose-500 border-rose-200 hover:bg-rose-500 hover:text-white cursor-pointer"
                                     : "text-rose-300 border-rose-100 bg-rose-50/30 cursor-not-allowed opacity-50"
                                 }`}
                         >
@@ -595,15 +594,15 @@ const AppointmentCard = ({ appt, onOpenPrescription, onCancel, onDeleteRecord })
                 <div className="flex items-center gap-2 text-slate-400">
                     <MdCalendarToday size={12} className="opacity-50" />
                     <span className="text-[9px] font-bold uppercase tracking-widest">
-                    Booked on: {appt.CreatedAt ? 
-    new Date(appt.CreatedAt).toLocaleString('en-US', { 
-        month: 'short', 
-        day: 'numeric', 
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false 
-    }) : "Recently"} </span>
+                        Booked on: {appt.CreatedAt ?
+                            new Date(appt.CreatedAt).toLocaleString('en-US', {
+                                month: 'short',
+                                day: 'numeric',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                                hour12: false
+                            }) : "Recently"} </span>
                 </div>
             </div>
         </div>
@@ -643,14 +642,14 @@ const PrescriptionModal = ({ isOpen, onClose, appt }) => {
     const patientGender = profile?.Gender || appt.Gender || "M/F";
     const patientAge = profile?.DateOfBirth
         ? new Date().getFullYear() - new Date(profile.DateOfBirth).getFullYear()
-        : appt.DateOfBirth 
-            ? new Date().getFullYear() - new Date(appt.DateOfBirth).getFullYear() 
+        : appt.DateOfBirth
+            ? new Date().getFullYear() - new Date(appt.DateOfBirth).getFullYear()
             : "N/A";
 
     const handleDownloadPDF = () => {
         const element = document.getElementById('printable-prescription');
         const clone = element.cloneNode(true);
-        
+
         const closeBtn = clone.querySelector('button[title="Close Modal"]');
         const actionBar = clone.querySelector('.action-bar');
         if (closeBtn) closeBtn.remove();
@@ -673,9 +672,9 @@ const PrescriptionModal = ({ isOpen, onClose, appt }) => {
             margin: 0,
             filename: `Prescription_${patientFirstName}.pdf`,
             image: { type: 'jpeg', quality: 1.0 },
-            html2canvas: { 
-                scale: 2, 
-                useCORS: true, 
+            html2canvas: {
+                scale: 2,
+                useCORS: true,
                 logging: false,
                 backgroundColor: "#FFFFFF",
                 windowWidth: 794,
@@ -717,8 +716,8 @@ const PrescriptionModal = ({ isOpen, onClose, appt }) => {
                     </div>
 
                     <div className="text-right flex flex-col items-end">
-                        <button 
-                            onClick={onClose} 
+                        <button
+                            onClick={onClose}
                             className="mb-4 p-2 bg-slate-100 hover:bg-rose-100 hover:text-rose-600 rounded-full transition-all"
                             title="Close Modal"
                         >
@@ -789,7 +788,7 @@ const PrescriptionModal = ({ isOpen, onClose, appt }) => {
                 <div className="px-8 py-8 border-t border-slate-50 flex justify-between items-center bg-white">
                     <div className="flex items-center gap-3">
                         <MdQrCode2 size={40} className="text-slate-300" />
-                        <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">CuraAi Digital<br/>ID Verified</span>
+                        <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">CuraAi Digital<br />ID Verified</span>
                     </div>
                     <div className="text-center">
                         <div className="font-serif italic text-xl border-b-2 border-slate-900 px-6 pb-1">Dr. {appt.DoctorName}</div>
@@ -799,8 +798,8 @@ const PrescriptionModal = ({ isOpen, onClose, appt }) => {
 
                 {/* --- ACTION BAR --- */}
                 <div className="action-bar p-5 bg-slate-900">
-                    <button 
-                        onClick={handleDownloadPDF} 
+                    <button
+                        onClick={handleDownloadPDF}
                         className="w-full bg-emerald-500 hover:bg-emerald-400 text-white py-4 rounded-2xl font-black text-[10px] uppercase tracking-[0.3em] transition-all shadow-lg active:scale-[0.98]"
                     >
                         Finalize & Save as PDF

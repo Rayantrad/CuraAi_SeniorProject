@@ -10,6 +10,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { usePatient } from '../../Context/PatientContext';
 import { useProviders } from '../../Context/ProviderContext';
 import html2pdf from 'html2pdf.js';
+import toast from 'react-hot-toast';
 
 // --- SUB-COMPONENT: FULL EDIT MODAL ---
 const EditProfileModal = ({ isOpen, onClose }) => {
@@ -99,6 +100,18 @@ const EditProfileModal = ({ isOpen, onClose }) => {
     const handleSave = async (e) => {
         e.preventDefault();
 
+        if (formData.DateOfBirth) {
+            const birthDate = new Date(formData.DateOfBirth);
+            const cutoffDate = new Date();
+            cutoffDate.setFullYear(cutoffDate.getFullYear() - 16);
+    
+            // If the selected birth date is after the cutoff date, they are too young
+            if (birthDate > cutoffDate) {
+                toast.error("You must be at least 16 years old to register.");
+                return;
+            }
+        }
+
         // 1. Join the array into a comma-separated string for the backend to process
         const finalPhoneString = phoneNumbers
             .filter(num => num.trim() !== "") // Don't save empty boxes
@@ -113,6 +126,16 @@ const EditProfileModal = ({ isOpen, onClose }) => {
         const result = await updateProfile(dataToSubmit);
         if (result.success) onClose();
     };
+
+
+    const getMinAgeDate = () => {
+        const today = new Date();
+        const maxYear = today.getFullYear() - 16;
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        
+        return `${maxYear}-${month}-${day}`; // Format: YYYY-MM-DD
+      };
 
     if (!isOpen) return null;
 
@@ -143,7 +166,7 @@ const EditProfileModal = ({ isOpen, onClose }) => {
                         <FormInput label="First Name" name="FirstName" value={formData.FirstName || ""} onChange={handleChange} />
                         <FormInput label="Last Name" name="LastName" value={formData.LastName || ""} onChange={handleChange} />
                         <FormSelect label="Gender" name="Gender" value={formData.Gender} onChange={handleChange} options={["Male", "Female"]} />
-                        <FormInput label="Birth Date" name="DateOfBirth" type="date" value={formData.DateOfBirth || ""} onChange={handleChange} />
+                        <FormInput label="Birth Date" name="DateOfBirth" max={getMinAgeDate()} type="date" value={formData.DateOfBirth || ""} onChange={handleChange} />
                         <div className="space-y-3">
                             <label className="text-[10px] font-black uppercase text-slate-400 ml-2 tracking-widest">
                                 Contact Numbers

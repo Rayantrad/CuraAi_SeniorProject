@@ -190,6 +190,27 @@ export const ProviderProvider = ({ children }) => {
     const prevStep = () => setBookingStep(prev => prev - 1);
 
     
+    // const fetchClinicOverview = useCallback(async (userId) => {
+    //     setLoading(true);
+    //     try {
+    //         // 1. Get Main Dashboard Data
+    //         const res = await axios.get(`http://localhost:5000/provider/clinic-overview/${userId}`);
+    //         setClinicData(res.data);
+    
+    //         // 2. Fetch Reviews separately using the DoctorID from the first result
+    //         const doctorId = res.data.allAppointments[0]?.DoctorID;
+    //         if (doctorId) {
+    //             const revRes = await axios.get(`http://localhost:5000/provider/reviews/${doctorId}`);
+    //             setReviews(revRes.data);
+    //         }
+    //     } catch (err) {
+    //         console.error("Dashboard failed to load:", err);
+    //     } finally {
+    //         setLoading(false); // This ensures the loading spinner stops!
+    //     }
+    // }, []);
+
+
     const fetchClinicOverview = useCallback(async (userId) => {
         setLoading(true);
         try {
@@ -197,16 +218,18 @@ export const ProviderProvider = ({ children }) => {
             const res = await axios.get(`http://localhost:5000/provider/clinic-overview/${userId}`);
             setClinicData(res.data);
     
-            // 2. Fetch Reviews separately using the DoctorID from the first result
-            const doctorId = res.data.allAppointments[0]?.DoctorID;
-            if (doctorId) {
-                const revRes = await axios.get(`http://localhost:5000/provider/reviews/${doctorId}`);
+            // 2. FETCH REVIEWS: Use the userId parameter directly!
+            if (userId) {
+                const revRes = await axios.get(`http://localhost:5000/provider/reviews/${userId}`);
                 setReviews(revRes.data);
+            } else {
+                setReviews([]); // Safety fallback
             }
         } catch (err) {
             console.error("Dashboard failed to load:", err);
+            setReviews([]); // Ensure it clears out on failure
         } finally {
-            setLoading(false); // This ensures the loading spinner stops!
+            setLoading(false); 
         }
     }, []);
 

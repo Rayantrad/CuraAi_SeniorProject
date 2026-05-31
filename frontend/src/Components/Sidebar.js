@@ -88,11 +88,6 @@ const currentDoctorData = useMemo(() => {
 }, [allProviders, user, rawRole]);
 
 
-    // Debugging: This will tell you exactly what's wrong in the console
-    console.log("Logged In ID:", user?.DoctorID || user?.id);
-    console.log("First Provider in List:", allProviders[0]);
-    console.log("Matched Result:", currentDoctorData);
-
     // Create a safe variable for the photo// --- NAME LOGIC ---
 // 1. Use the data we already matched in useMemo
 let fullName = "User Profile";
@@ -149,7 +144,7 @@ if (rawRole === 'doctor') {
                 { name: 'Overview', path: '/doctor-dashboard', icon: LayoutGrid },
                 { name: 'Schedule', path: '/doctor-schedule', icon: CalendarDays },
                 { name: 'Patients', path: '/doctor-patients', icon: Users },
-                { name: 'Settings', path: '/doctor-settings', icon: Settings },
+                { name: 'Profile', path: '/doctor-settings', icon: Settings },
                 { name: 'Contact-Us', path: '/doctor-support', icon: Mail },
             ],
             actionLabel: 'Add Slot',

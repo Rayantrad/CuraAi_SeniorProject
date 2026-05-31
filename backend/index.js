@@ -462,7 +462,7 @@ app.post("/signup", (req, res) => {
         }
       });
 
-      const verifyUrl = `${ngrokUrl}/verify/${token}`;
+      const verifyUrl = `${ngrokUrl}/verify/${token}?bypass=true`;
       const mailOptions = {
         from: `"CuraAI Support" <${process.env.GMAIL_USER}>`,
         to: email,
@@ -556,8 +556,13 @@ app.post("/signup", (req, res) => {
   });
 });
 
-//verify token
+// verify token
+// verify token
 app.get("/verify/:token", (req, res) => {
+  // 1. Send the headers on the server response right away
+  res.setHeader('ngrok-skip-browser-warning', 'true');
+  res.setHeader('Bypass-Tunnel-Reminder', 'true');
+
   const { token } = req.params;
 
   const findSql = "SELECT * FROM users WHERE verificationToken = ?";
@@ -568,7 +573,106 @@ app.get("/verify/:token", (req, res) => {
     const updateSql = "UPDATE users SET verified = 1, verificationToken = NULL WHERE verificationToken = ?";
     db.query(updateSql, [token], (err, result) => {
       if (err) return res.status(500).send("Could not verify account");
-      res.send("Signup successful! You may now log in.");
+      
+      // 2. Serve a page that uses JavaScript to permanently set the bypass cookie in their browser
+      res.send(`
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>Account Verified | CuraAI</title>
+          <script>
+            // Automatically inject the skip flag into the browser storage before the document displays fully
+            document.cookie = "ngrok-skip-browser-warning=true; path=/; max-age=31536000";
+            localStorage.setItem('ngrok-skip-browser-warning', 'true');
+          </script>
+          <style>
+            body {
+              background-color: #f8fafc;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              height: 100vh;
+              margin: 0;
+              padding: 20px;
+            }
+            .card {
+              max-width: 480px;
+              width: 100%;
+              background-color: #ffffff;
+              border-radius: 32px;
+              box-shadow: 0 20px 40px rgba(0,0,0,0.03);
+              border: 1px solid #f1f5f9;
+              overflow: hidden;
+              text-align: center;
+            }
+            .top-bar {
+              height: 8px;
+              background-color: #34d399;
+            }
+            .content {
+              padding: 40px 30px;
+            }
+            .icon-wrapper {
+              width: 72px;
+              height: 72px;
+              background-color: rgba(52, 211, 153, 0.1);
+              border-radius: 24px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              margin: 0 auto 24px auto;
+            }
+            .icon {
+              color: #10b981;
+              font-size: 32px;
+              font-weight: bold;
+            }
+            h1 {
+              color: #111816;
+              font-size: 24px;
+              font-weight: 900;
+              letter-spacing: -0.5px;
+              margin: 0 0 12px 0;
+            }
+            p {
+              color: #64748b;
+              font-size: 15px;
+              line-height: 1.6;
+              margin: 0 0 32px 0;
+            }
+            .btn {
+              background-color: #111816;
+              color: #34d399;
+              padding: 16px 32px;
+              text-decoration: none;
+              border-radius: 16px;
+              font-weight: 900;
+              font-size: 13px;
+              text-transform: uppercase;
+              letter-spacing: 0.15em;
+              display: inline-block;
+              cursor: pointer;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="card">
+            <div class="top-bar"></div>
+            <div class="content">
+              <div class="icon-wrapper">
+                <span class="icon">✓</span>
+              </div>
+              <h1>Email Verified!</h1>
+              <p>Your CuraAI medical dashboard is now active. You can close this tab and return to the main application to log in.</p>
+              <button onclick="window.close();" class="btn">Close Window</button>
+            </div>
+          </div>
+        </body>
+        </html>
+      `);
     });
   });
 });
@@ -2199,7 +2303,7 @@ app.get("/admin/patients", (req, res) => {
   const sql = `
       SELECT 
         u.UserID, u.AccountStatus, u.Email,
-        p.PatientID, p.FirstName, p.LastName, p.Gender, p.DateOfBirth
+        p.PatientID, p.FirstName, p.LastName, p.Gender, p.DateOfBirth,p.ProfilePhoto AS ProfilePhoto
       FROM users u 
       JOIN patient p ON u.UserID = p.UserID 
       WHERE u.Role = 'Patient'`;
@@ -2269,7 +2373,7 @@ app.get("/admin/doctors", (req, res) => {
       SELECT 
           u.UserID, u.Email, u.AccountStatus, 
           d.DoctorID, d.FirstName, d.LastName, d.Specialization, 
-          d.AvailabilityStatus, d.ClinicLocation, d.LanguageSpoken, d.YearsOfExperience
+          d.AvailabilityStatus, d.ClinicLocation, d.LanguageSpoken, d.YearsOfExperience,d.ProfilePhoto AS ProfilePhoto
       FROM users u 
       JOIN doctor d ON u.UserID = d.UserID 
       WHERE u.Role = 'Doctor'`;

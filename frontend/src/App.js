@@ -121,19 +121,27 @@ function App() {
             <RouterProvider router={router} />
             <ChatbotWidget chatReady={true} />
             <Toaster
-              position="top-center"
-              gutter={8}
-              toastOptions={{
-                duration: 1500,
-                style: {
-                  background: '#112116',
-                  color: '#fff',
-                  borderRadius: '1rem',
-                  fontSize: '14px',
-                  border: '1px solid rgba(25, 230, 94, 0.2)'
-                },
-              }}
-            />
+  position="top-center"
+  gutter={8}
+  toastOptions={{
+    // Enforces 10 seconds for all standard toasts
+    duration: 2500, 
+    style: {
+      background: '#112116',
+      color: '#fff',
+      borderRadius: '1rem',
+      fontSize: '14px',
+      border: '1px solid rgba(25, 230, 94, 0.2)'
+    },
+    // Explicit safety catch for individual types
+    success: {
+      duration: 2500,
+    },
+    error: {
+      duration: 2500,
+    },
+  }}
+/>
           </AdminProvider>
         </PatientProvider>
       </ProviderProvider>

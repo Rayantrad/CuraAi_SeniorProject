@@ -198,28 +198,28 @@ const DoctorPatients = () => {
                 }));
 
                 // 2. LOGIC-SPECIFIC TOASTS:
-            if (isManualSync) {
-                toast.success("Prescription synced successfully!", { icon: '💊' });
-            } 
-            // If the updated field was 'Status'
-            else if (updatedFields.Status) {
-                toast.success(`Appointment marked as ${updatedFields.Status}`, {
-                    style: { background: '#10b981', color: '#fff' }
-                });
-            } 
-            // If the updated field was 'PaymentStatus'
-            else if (updatedFields.PaymentStatus) {
-                toast.success(`Payment status: ${updatedFields.PaymentStatus}`, {
-                    icon: '💰'
-                });
-            }
-            // If the updated field was 'FinalDiagnosis' (triggered on blur)
-            else if (updatedFields.hasOwnProperty('FinalDiagnosis')) {
-                toast.success("Diagnosis auto-saved", { 
-                    icon: '📝',
-                    duration: 2000 
-                });
-            }
+                if (isManualSync) {
+                    toast.success("Prescription synced successfully!", { icon: '💊' });
+                }
+                // If the updated field was 'Status'
+                else if (updatedFields.Status) {
+                    toast.success(`Appointment marked as ${updatedFields.Status}`, {
+                        style: { background: '#10b981', color: '#fff' }
+                    });
+                }
+                // If the updated field was 'PaymentStatus'
+                else if (updatedFields.PaymentStatus) {
+                    toast.success(`Payment status: ${updatedFields.PaymentStatus}`, {
+                        icon: '💰'
+                    });
+                }
+                // If the updated field was 'FinalDiagnosis' (triggered on blur)
+                else if (updatedFields.hasOwnProperty('FinalDiagnosis')) {
+                    toast.success("Diagnosis auto-saved", {
+                        icon: '📝',
+                        duration: 2000
+                    });
+                }
 
                 if (isManualSync) toast.success("Record synced to database!");
                 fetchClinicOverview(user.UserID);
@@ -234,6 +234,7 @@ const DoctorPatients = () => {
         const d = new Date(dateStr);
         return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     };
+    const todayStr = new Date().toISOString().split('T')[0];
 
     return (
         <div className="min-h-screen">
@@ -310,7 +311,6 @@ const DoctorPatients = () => {
                         {Object.keys(historyGroups).map(name => {
                             // Get the first appointment to extract shared patient details like ID and Photo
                             const firstAppt = historyGroups[name][0];
-
                             return (
                                 <div key={name} className="bg-white dark:bg-slate-900/40 rounded-[2.5rem] border dark:border-slate-800/50 overflow-hidden">
                                     <div className="flex items-center hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-all">
@@ -337,7 +337,7 @@ const DoctorPatients = () => {
                                                     )}
                                                 </div>
 
-                                              
+
                                             </Link>
                                         </div>
 
@@ -386,8 +386,8 @@ const DoctorPatients = () => {
 
                                                         onClick={() => setSelectedAppt(appt)}
                                                         className={`p-5 rounded-3xl cursor-pointer transition-all flex justify-between items-center group border shadow-sm hover:shadow-md ${appt.Status === 'Cancelled'
-                                                                ? 'bg-rose-50 border-rose-100 dark:bg-rose-500/5 dark:border-rose-500/20'
-                                                                : 'bg-slate-50 dark:bg-slate-800/40 border-transparent hover:border-emerald-500/20 hover:bg-white dark:hover:bg-slate-800'
+                                                            ? 'bg-rose-50 border-rose-100 dark:bg-rose-500/5 dark:border-rose-500/20'
+                                                            : 'bg-slate-50 dark:bg-slate-800/40 border-transparent hover:border-emerald-500/20 hover:bg-white dark:hover:bg-slate-800'
                                                             }`}
                                                     >
                                                         <div className="flex items-center gap-4">
@@ -426,7 +426,7 @@ const DoctorPatients = () => {
                             <div className={`md:w-80 p-10 flex flex-col border-r dark:border-slate-800 ${localStatus === 'Cancelled' ? 'bg-rose-50/50 dark:bg-rose-900/10' : 'bg-slate-50 dark:bg-slate-800/50'}`}>
                                 <div className="text-center mb-8">
                                     <Link
-                                        
+
                                         className="relative group/avatar inline-block mb-4"
                                     >
                                         <img
@@ -442,7 +442,7 @@ const DoctorPatients = () => {
                                             }}
                                         />
 
-                                   
+
                                     </Link>
                                     <h2 className="text-xl font-black uppercase tracking-tighter leading-tight">{selectedAppt.PatientName}</h2>
                                     <div className="mt-3 flex flex-col items-center gap-1">
@@ -519,8 +519,34 @@ const DoctorPatients = () => {
                                                 <input type="text" placeholder="Medicine Name" required className="col-span-2 p-4 bg-white dark:bg-slate-900 rounded-xl text-xs font-bold border-none outline-none" value={tempMed.MedicineName} onChange={e => setTempMed({ ...tempMed, MedicineName: e.target.value })} />
                                                 <input type="text" placeholder="Dosage/perday" required className="p-4 bg-white dark:bg-slate-900 rounded-xl text-xs font-bold border-none outline-none" value={tempMed.Dosage} onChange={e => setTempMed({ ...tempMed, Dosage: e.target.value })} />
                                                 <input type="text" placeholder="Frequency" required className="p-4 bg-white dark:bg-slate-900 rounded-xl text-xs font-bold border-none outline-none" value={tempMed.Frequency} onChange={e => setTempMed({ ...tempMed, Frequency: e.target.value })} />
-                                                <input type="date" placeholder="Start Date" className="p-4 bg-white dark:bg-slate-900 rounded-xl text-xs font-bold border-none outline-none" value={tempMed.StartDate} onChange={e => setTempMed({ ...tempMed, StartDate: e.target.value })} />
-                                                <input type="date" placeholder="End Date" className="p-4 bg-white dark:bg-slate-900 rounded-xl text-xs font-bold border-none outline-none" value={tempMed.EndDate} onChange={e => setTempMed({ ...tempMed, EndDate: e.target.value })} />
+                                                <input
+                                                    type="date"
+                                                    placeholder="Start Date"
+                                                    className="p-4 bg-white dark:bg-slate-900 rounded-xl text-xs font-bold border-none outline-none"
+                                                    value={tempMed.StartDate || ""}
+                                                    min={todayStr} // 🛑 Prevents past dates
+                                                    onChange={e => {
+                                                        const newStartDate = e.target.value;
+
+                                                        // Safety Logic: If the new start date is after the existing end date, clear the end date
+                                                        const updateObj = { ...tempMed, StartDate: newStartDate };
+                                                        if (tempMed.EndDate && newStartDate > tempMed.EndDate) {
+                                                            updateObj.EndDate = "";
+                                                        }
+
+                                                        setTempMed(updateObj);
+                                                    }}
+                                                />
+                                                <input
+                                                    type="date"
+                                                    placeholder="End Date"
+                                                    className="p-4 bg-white dark:bg-slate-900 rounded-xl text-xs font-bold border-none outline-none"
+                                                    value={tempMed.EndDate || ""}
+                                                    min={tempMed.StartDate || todayStr} // 🛑 Prevents dates before the selected Start Date (defaults to today if no start date is set yet)
+                                                    disabled={!tempMed.StartDate} // Extra Logic: Keep disabled until they pick a start date
+                                                    onChange={e => setTempMed({ ...tempMed, EndDate: e.target.value })}
+                                                />
+
                                                 <textarea placeholder="Special Instructions/Notes" className="col-span-2 p-4 bg-white dark:bg-slate-900 rounded-xl text-xs font-bold border-none outline-none min-h-[60px]" value={tempMed.Notes} onChange={e => setTempMed({ ...tempMed, Notes: e.target.value })} />
 
                                                 <div className="col-span-2 flex justify-center mt-2">
@@ -638,7 +664,7 @@ const QueueCard = ({ title, icon, data, color, onSelect, formatDate }) => {
                                         )}
                                     </div>
 
-                                    
+
                                 </Link>
 
                                 <div>

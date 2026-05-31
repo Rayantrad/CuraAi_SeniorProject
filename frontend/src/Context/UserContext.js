@@ -100,7 +100,9 @@ export const AuthProvider = ({ children }) => {
   const logout = (navigate) => {
     setUser(null);
     localStorage.removeItem("user");
-    toast.success("Logged out successfully");
+    toast.success("Logged out successfully", {
+      duration: 2500 
+    });
     if (navigate) {
       navigate("/");
     }

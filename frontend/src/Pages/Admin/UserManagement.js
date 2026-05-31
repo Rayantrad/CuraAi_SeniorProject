@@ -189,7 +189,22 @@ const UserManagement = () => {
                                     {/* Profile Avatar with Status Ring */}
                                     <div className="relative">
                                         <div className="w-16 h-16 bg-white border-2 border-slate-100 rounded-2xl flex items-center justify-center text-slate-800 font-black text-2xl shadow-sm group-hover:border-emerald-200 group-hover:text-emerald-600 transition-all duration-500">
-                                            {user.FirstName?.[0]}
+                                        <img
+                src={
+                    user.ProfilePhoto && typeof user.ProfilePhoto === 'string' && user.ProfilePhoto.trim() !== ""
+                        ? user.ProfilePhoto.startsWith('http')
+                            ? user.ProfilePhoto // External Bing URL
+                            : `http://localhost:5000${user.ProfilePhoto.startsWith('/') ? '' : '/'}${user.ProfilePhoto}` // /uploads/...
+                        : `https://ui-avatars.com/api/?name=${encodeURIComponent(`${user.FirstName || ''} ${user.LastName || ''}`)}&background=ffffff&color=10b981&bold=true`
+                }
+                alt={`${user.FirstName || ''} ${user.LastName || ''}`}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                    // Fail-safe check to prevent crashing if the URL points to a broken server image path
+                    e.target.onerror = null;
+                    e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(`${user.FirstName || ''} ${user.LastName || ''}`)}&background=ffffff&color=10b981&bold=true`;
+                }}
+            />
                                         </div>
                                         {/* Floating Status Indicator */}
                                         <div className={`absolute -bottom-1 -right-1 w-5 h-5 border-4 border-white rounded-full ${user.AccountStatus === 'Active' ? 'bg-emerald-500' : 'bg-rose-500'}`} />
@@ -248,8 +263,8 @@ const UserManagement = () => {
                 )}
             </div>
 
-            {/* Pagination UI */}
 
+            {/* Pagination UI */}
 
             {totalPages > 1 && (
                 <div className="flex justify-center items-center gap-4 mt-12 pb-10">
@@ -395,15 +410,6 @@ const StatusDropdown = ({ label, value, options, onSelect }) => (
     </div>
 );
 
-const InfoBox = ({ icon, label, value }) => (
-    <div className="flex flex-col min-w-0">
-        <div className="flex items-center gap-1.5 text-slate-400 mb-0.5">
-            {React.cloneElement(icon, { size: 12 })}
-            <span className="text-[9px] font-black uppercase tracking-wider">{label}</span>
-        </div>
-        <span className="text-xs font-bold text-slate-700 truncate">{value || 'N/A'}</span>
-    </div>
-);
 const ProInfoBox = ({ icon, label, value, color }) => {
     const colors = {
         blue: "bg-blue-50 text-blue-600",

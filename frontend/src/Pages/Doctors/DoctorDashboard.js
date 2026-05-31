@@ -20,14 +20,8 @@ import {
 const DoctorDashboard = () => {
   const { clinicData, fetchClinicOverview, reviews, loading } = useProviders();
   const { user } = useAuth();
-  const [viewMode, setViewMode] = useState('today'); // 'today', 'upcoming', 'history'
-  const [selectedAppt, setSelectedAppt] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const handleOpenPrescription = (appt) => {
-    setSelectedAppt(appt);
-    setIsModalOpen(true);
-  };
+
   useEffect(() => {
     if (user?.UserID) {
       fetchClinicOverview(user.UserID);
@@ -71,154 +65,15 @@ const DoctorDashboard = () => {
       historyAppts.push(appt);
     }
   });
-  const getStatusStyles = (status) => {
-    switch (status) {
-      case 'Completed': return 'text-emerald-500 bg-emerald-50 border-emerald-100';
-      case 'Cancelled': return 'text-rose-500 bg-rose-50 border-rose-100';
-      case 'Scheduled': return 'text-blue-500 bg-blue-50 border-blue-100';
-      default: return 'text-slate-500 bg-slate-50 border-slate-100';
-    }
-  };
-  // Log for debugging
-  console.log("Found for Today:", todayAppts.length);
-  const renderSection = (title, list) => (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <div className="flex items-center gap-4">
-        <h4 className="text-xs font-black text-slate-400 uppercase tracking-[0.3em]">{title}</h4>
-        <div className="h-px flex-1 bg-slate-100" />
-      </div>
 
-      {list.length === 0 ? (
-        <div className="py-10 text-center border-2 border-dashed border-slate-100 rounded-[2.5rem]">
-          <p className="text-slate-400 font-medium italic">No records found for this category.</p>
-        </div>
-      ) : (
-        list.map((appt, i) => (
-          <div key={i} className="group bg-white flex flex-col md:flex-row items-start md:items-center justify-between p-4 md:p-6 rounded-[2rem] md:rounded-[2.5rem] border border-slate-100 hover:border-emerald-200 hover:shadow-2xl hover:shadow-emerald-500/10 transition-all duration-500 relative overflow-hidden gap-6">
+//  Fixed with loose comparison or explicit string conversion to prevent data type mismatch
+//  If the backend already filters this array for the logged-in doctor, just do this:
+const doctorSpecificReviews = reviews || [];
 
-            {/* Subtle background glow on hover */}
-            <div className="absolute top-0 left-0 w-1 h-full bg-emerald-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+  console.log("What a single review looks like:", reviews?.[0]);
 
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 md:gap-8 w-full">
-
-              {/* Profile Photo with Tooltip Link */}
-              <Link
-                to={`/patient/${appt.patientId || appt.PatientID}`}
-                className="relative group/patient shrink-0 self-center sm:self-auto"
-              >
-                <div className="relative size-16 md:size-20 rounded-full overflow-hidden border-4 border-white shadow-lg bg-slate-50">
-                  <img
-                    src={appt.patientPhoto || appt.ProfilePhoto
-                      ? `http://localhost:5000${appt.patientPhoto || appt.ProfilePhoto}`
-                      : `https://ui-avatars.com/api/?name=${encodeURIComponent(appt.PatientName)}&background=ffffff&color=10b981&bold=true`
-                    }
-                    alt={appt.PatientName}
-                    className="w-full h-full object-cover  transition-transform duration-500"
-                    onError={(e) => {
-                      e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(appt.PatientName)}&background=ffffff&color=10b981&bold=true`;
-                    }}
-                  />
-                </div>
-                {/* Tooltip */}
-                
-              </Link>
-
-              {/* Chrono Badge (Responsive: hidden on mobile, flex on sm+) */}
-              <div className="hidden sm:flex items-center shrink-0">
-                <div className="flex flex-col items-center justify-center w-14 h-16 md:w-16 md:h-20 bg-slate-50 rounded-l-2xl border-y border-l border-slate-100 group-hover:bg-emerald-50 transition-colors">
-                  <span className="text-[9px] font-black text-slate-400 group-hover:text-emerald-600 uppercase tracking-widest">
-                    {new Date(appt.Date).toLocaleDateString('en-US', { month: 'short' })}
-                  </span>
-                  <span className="text-lg md:text-xl font-black text-slate-700 group-hover:text-emerald-700 tracking-tighter">
-                    {new Date(appt.Date).getDate()}
-                  </span>
-                </div>
-                <div className="z-10 -mx-1 size-2 rounded-full bg-white border-2 border-slate-200 group-hover:border-emerald-500 transition-colors" />
-                <div className="flex flex-col items-center justify-center w-16 h-16 md:w-20 md:h-20 bg-white rounded-r-2xl border-y border-r border-slate-100 shadow-sm group-hover:border-emerald-100">
-                  <span className="text-xs md:text-sm font-black text-slate-800 flex items-center gap-1">
-                    {appt.StartTime.substring(0, 5)}
-                    <span className="text-[9px] text-emerald-500 animate-pulse">●</span>
-                  </span>
-                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">
-                    {parseInt(appt.StartTime) >= 12 ? 'PM' : 'AM'}
-                  </span>
-                </div>
-              </div>
-
-              {/* Patient Info & Diagnosis */}
-              <div className="flex-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <h4 className="font-black text-lg md:text-xl text-slate-800 tracking-tight group-hover:text-emerald-900 truncate">
-                    {appt.PatientName}
-                  </h4>
-                  {/* Mobile-only status badge */}
-                  <span className={`sm:hidden text-[8px] font-black px-2 py-0.5 rounded-full border ${appt.Status === 'Completed' ? 'bg-emerald-50 border-emerald-100 text-emerald-600' : 'bg-blue-50 border-blue-100 text-blue-600'
-                    }`}>
-                    {appt.Status}
-                  </span>
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-1.5 text-[10px] font-bold text-emerald-600 bg-emerald-50/50 px-3 py-1 rounded-full border border-emerald-100/50">
-                      <Activity size={10} />
-                      {appt.Title || 'General Consultation'}
-                    </div>
-                    {appt.Notes && (
-                      <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400 truncate max-w-[200px]">
-                        <FileText size={10} /> {appt.Notes}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* FINAL DIAGNOSIS DISPLAY */}
-                  {appt.FinalDiagnosis && (
-                    <div className="flex items-center gap-2 mt-1">
-                      <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-100">
-                        <ClipboardList size={12} className="text-slate-400" />
-                      </div>
-                      <p className="text-[11px] font-medium text-slate-600 italic">
-                        <span className="font-black text-slate-400 uppercase text-[9px] not-italic mr-1">Diagnosis:</span>
-                        {appt.FinalDiagnosis}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Actions Section */}
-            <div className="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end pt-4 md:pt-0 border-t md:border-t-0 border-slate-50">
-              <div className="text-right hidden sm:block mr-4">
-                <p className="text-[9px] font-black text-slate-300 uppercase tracking-[0.2em] mb-1">Status</p>
-                <span className={`text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border ${getStatusStyles(appt.Status)}`}>
-                  {appt.Status}
-                </span>
-              </div>
-
-              {/* Prescription Button (Only for Completed) */}
-              {appt.Status === 'Completed' && (
-                <button
-                  onClick={() => handleOpenPrescription(appt)}
-                  className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all shadow-lg shadow-emerald-500/20 active:scale-95 whitespace-nowrap"
-                >
-                  <FileText size={14} />
-                  Prescription
-                </button>
-              )}
-            </div>
-          </div>
-        ))
-      )}
-
-      {/* Integration of your Modal */}
-      <PrescriptionModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        appt={selectedAppt}
-      />
-    </div>
-  );
+//  Add this debug log right below it to see exactly what data types are clashing in your console
+console.log("Auth UserID:", user?.UserID, typeof user?.UserID, " | First Review DoctorID:", reviews?.[0]?.UserID, typeof reviews?.[0]?.DoctorID);
   return (
     <div className="min-h-screen ">
       {/* --- STRATEGIC TOP BAR --- */}
@@ -235,12 +90,12 @@ const DoctorDashboard = () => {
             </div>
           </div>
 
-         
+
           <h1 className="text-4xl font-black text-slate-800 tracking-tighter">
-  Welcome back, <span className="text-emerald-500">
-    Dr. {clinicData?.doctorInfo?.FirstName} {clinicData?.doctorInfo?.LastName || 'Provider'}
-  </span>
-</h1>
+            Welcome back, <span className="text-emerald-500">
+              Dr. {clinicData?.doctorInfo?.FirstName} {clinicData?.doctorInfo?.LastName || 'Provider'}
+            </span>
+          </h1>
           <p className="text-slate-400 font-medium mt-1">
             You have <span className="text-slate-600 font-bold">{overview.upcoming} appointments</span> scheduled for the upcoming period.
           </p>
@@ -297,46 +152,53 @@ const DoctorDashboard = () => {
             {/* 1. The Priority Card */}
             <div className="relative group">
               <div className="absolute -inset-0.5 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-[2.5rem] blur opacity-20 group-hover:opacity-40 transition duration-1000"></div>
-              <div className="relative">
+              {/* <div className="relative">
                 <NextPatientCard nextAppt={todayAppts[0]} />
+              </div> */}
+
+              <div className="relative">
+                {/* Finds the first appointment that is still 'Scheduled' */}
+                <NextPatientCard
+                  nextAppt={todayAppts.find(appt => (appt.Status || appt.status) === 'Scheduled')}
+                />
               </div>
             </div>
 
             {/* 2. Feedback Sidebar with Fixed Height Scroll */}
-            <div className="bg-white rounded-[3rem] border overflow-hidden border-slate-100 shadow-sm flex flex-col  max-h-[630]">
-              <div className="p-6 border-b border-slate-50 flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest">Feedback Feed</h3>
-                  <p className="text-[10px] text-emerald-500 font-bold">Patient Experience</p>
-                </div>
-                <div className="size-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 font-black text-xs">
-                  {reviews?.length || 0}
-                </div>
-              </div>
+            <div className="bg-white rounded-[3rem] border overflow-hidden border-slate-100 shadow-sm flex flex-col max-h-[630px]">
+    <div className="p-6 border-b border-slate-50 flex items-center justify-between">
+      <div>
+        <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest">Feedback Feed</h3>
+        <p className="text-[10px] text-emerald-500 font-bold">Patient Experience</p>
+      </div>
+      <div className="size-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 font-black text-xs">
+        {/* 👇 Updated to reflect the filtered count */}
+        {doctorSpecificReviews.length} 
+      </div>
+    </div>
 
-              {/* If more than 2 reviews, scroll kicks in. h-[400px] ensures it fits 2-3 comfortably before scrolling */}
-              <div className="p-4 pb-10 overflow-y-auto custom-scrollbar flex-1">
-                {reviews && reviews.length > 0 ? (
-                  <div className="space-y-3">
-                    {reviews.map((rev) => (
-                      <PatientReviewCard key={rev.ReviewID} review={rev} />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="py-20 text-center space-y-3">
-                    <div className="size-12 bg-slate-50 rounded-full flex items-center justify-center mx-auto text-slate-200">
-                      <Star size={20} />
-                    </div>
-                    <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest">Waiting for feedback</p>
-                  </div>
-                )}
-              </div>
-            </div>
+    {/* Scroll Container */}
+    <div className="p-4 pb-10 overflow-y-auto custom-scrollbar flex-1">
+      {/* 👇 Check the filtered array instead */}
+      {doctorSpecificReviews.length > 0 ? (
+        <div className="space-y-3">
+          {doctorSpecificReviews.map((rev) => (
+            <PatientReviewCard key={rev.ReviewID} review={rev} />
+          ))}
+        </div>
+      ) : (
+        /* This will cleanly show up for a new doctor with 0 reviews */
+        <div className="py-20 text-center space-y-3">
+          <div className="size-12 bg-slate-50 rounded-full flex items-center justify-center mx-auto text-slate-200">
+            <Star size={20} />
+          </div>
+          <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest">Waiting for feedback</p>
+        </div>
+      )}
+    </div>
+  </div>
           </div>
         </div>
-
-        {/* --- BOTTOM SECTION: FULL WIDTH WORK AREA --- */}
-       
 
       </div>
     </div>
@@ -540,7 +402,7 @@ const NextPatientCard = ({ nextAppt }) => {
       <div className="bg-white rounded-[3rem] p-12 text-center border border-slate-100 shadow-xl shadow-slate-100/50">
         <User size={48} className="mx-auto text-slate-300 mb-6" />
         <p className="text-sm text-slate-500 font-bold italic">
-          No upcoming sessions scheduled
+          No appointments scheduled for today
         </p>
       </div>
     );
@@ -554,7 +416,7 @@ const NextPatientCard = ({ nextAppt }) => {
       <div className="bg-white rounded-[3rem] p-12 text-center border border-slate-100 shadow-xl shadow-slate-100/50">
         <User size={48} className="mx-auto text-slate-300 mb-6" />
         <p className="text-sm text-slate-500 font-bold italic">
-          No upcoming sessions scheduled
+          No appointments scheduled for today
         </p>
       </div>
     );
@@ -585,7 +447,7 @@ const NextPatientCard = ({ nextAppt }) => {
         {/* Patient Profile Section */}
         <div className="flex items-center gap-6 mb-5 pb-5 border-b border-slate-100">
           <Link
-           
+
             className="relative group/patient"
           >
             <div className="relative size-16 rounded-full overflow-hidden border-4 border-white shadow-lg bg-white">
@@ -602,7 +464,7 @@ const NextPatientCard = ({ nextAppt }) => {
               />
             </div>
 
-            
+
           </Link>
 
           <div>
@@ -636,200 +498,15 @@ const NextPatientCard = ({ nextAppt }) => {
         </div>
 
         {/* Action Button */}
-        <button className="group w-full py-5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-[2rem] font-black text-[10px] uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-100">
+        <Link to="/doctor-patients" className="group w-full py-5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-[2rem] font-black text-[10px] uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-100">
           Launch Medical Dashboard
           <ChevronRight size={16} className="group-hover:translate-x-1.5 transition-transform" />
-        </button>
+        </Link>
       </div>
     </div>
   );
 };
-const PrescriptionModal = ({ isOpen, onClose, appt }) => {
-  if (!isOpen || !appt) return null;
 
-  // Data Mapping
-  const patientFirstName = appt.FirstName || appt.PatientName?.split(' ')[0] || "Patient";
-  const patientLastName = appt.LastName || appt.PatientName?.split(' ').slice(1).join(' ') || "";
-  const patientGender = appt.Gender || "M/F";
-  const patientAge = appt.DateOfBirth
-    ? new Date().getFullYear() - new Date(appt.DateOfBirth).getFullYear()
-    : "N/A";
-
-  const handleDownloadPDF = () => {
-    const element = document.getElementById('printable-prescription');
-
-    // 1. Create a clone to manipulate without affecting the UI
-    const clone = element.cloneNode(true);
-
-    // 2. Remove UI elements that shouldn't be on paper
-    const closeBtn = clone.querySelector('button[title="Close Modal"]');
-    const actionBar = clone.querySelector('.action-bar');
-    if (closeBtn) closeBtn.remove();
-    if (actionBar) actionBar.remove();
-
-    // 3. FORCE A4 LAYOUT: This fixes the "info to the right" and "single page" issues
-    Object.assign(clone.style, {
-      width: "210mm",      // Standard A4 Width
-      height: "297mm",     // Standard A4 Height
-      maxWidth: "none",    // Remove any Tailwind max-w constraints
-      margin: "0",
-      padding: "15mm",     // Internal padding so text isn't touching the edge
-      borderRadius: "0",   // Real paper doesn't have rounded corners
-      boxShadow: "none",
-      border: "none",
-      display: "flex",
-      flexDirection: "column"
-    });
-
-    const opt = {
-      margin: 0, // We handle padding inside the clone style instead
-      filename: `Prescription_${patientFirstName}.pdf`,
-      image: { type: 'jpeg', quality: 1.0 },
-      html2canvas: {
-        scale: 2, // 2 is usually enough for clarity while keeping file size low
-        useCORS: true,
-        logging: false,
-        backgroundColor: "#FFFFFF",
-        windowWidth: 794, // Standard A4 pixel width at 96 DPI
-      },
-      jsPDF: {
-        unit: 'mm',
-        format: 'a4',
-        orientation: 'portrait',
-        compress: true
-      }
-    };
-
-    // 4. Generate the PDF
-    html2pdf().set(opt).from(clone).save();
-  };
-
-  return (
-    <div className="fixed inset-0 !m-0 backdrop-blur-xl z-[9999] flex justify-center items-start overflow-y-auto p-4 md:p-10 bg-slate-900/40">
-
-      <style dangerouslySetInnerHTML={{
-        __html: `
-                  @media screen {
-                      .hide-on-screen { display: none !important; }
-                  }
-                  /* Ensure background colors render in the canvas capture */
-                  .bg-emerald-500 { background-color: #10b981 !important; -webkit-print-color-adjust: exact; }
-              `
-      }} />
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        id="printable-prescription"
-        className="bg-white w-full max-w-3xl rounded-[2.5rem] shadow-2xl flex flex-col relative border border-slate-100 my-auto overflow-hidden"
-      >
-        {/* --- HEADER --- */}
-        <div className="p-6 md:p-8 border-b-2 border-slate-100 flex justify-between items-start">
-          <div className="flex gap-4">
-            <div className="w-12 h-12 bg-emerald-500 rounded-xl flex items-center justify-center text-white shadow-lg">
-              <MdLocalHospital size={26} />
-            </div>
-            <div>
-              <h2 className="text-2xl font-black italic tracking-tighter text-slate-900 leading-none uppercase">CuraAi</h2>
-              <p className="text-[9px] font-black uppercase tracking-[0.3em] text-emerald-500 mt-1">Clinical Prescription</p>
-              <p className="text-[9px] text-slate-400 font-bold mt-1 tracking-widest uppercase">Ref: #{appt.PrescriptionID || appt.AppointmentID}</p>
-            </div>
-          </div>
-
-          <div className="text-right flex flex-col items-end">
-            <button
-              onClick={onClose}
-              className="mb-4 p-2 bg-slate-100 hover:bg-rose-100 hover:text-rose-600 rounded-full transition-all"
-              title="Close Modal"
-            >
-              <MdClose size={20} />
-            </button>
-            <p className="text-xs font-black text-slate-800 uppercase tracking-widest">Date Issued</p>
-            <p className="text-sm font-bold text-slate-600">
-              {new Date(appt.Date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
-            </p>
-          </div>
-        </div>
-
-        <div className="p-6 md:p-8 space-y-8 flex-grow">
-          {/* --- PATIENT INFO --- */}
-          <div className="flex justify-between items-end pb-6 border-b-2 border-slate-50">
-            <div className="space-y-1">
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">Patient Record</p>
-              <h3 className="text-3xl font-black text-slate-900 italic tracking-tighter">
-                {patientFirstName} <span className="text-emerald-600">{patientLastName}</span>
-              </h3>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <div className="text-right">
-                <span className="block text-[10px] font-black text-slate-400 uppercase">Age</span>
-                <span className="text-lg font-bold text-slate-800">{patientAge}</span>
-              </div>
-              <div className="h-8 w-[1px] bg-slate-200 rotate-12" />
-              <div className="text-right">
-                <span className="block text-[10px] font-black text-slate-400 uppercase">Gender</span>
-                <span className="text-lg font-bold text-slate-800 uppercase">{patientGender}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* --- DIAGNOSIS --- */}
-          <div>
-            <p className="text-[10px] font-black text-emerald-600 uppercase tracking-[0.4em] mb-2">Clinical Diagnosis</p>
-            <h2 className="text-2xl font-black text-slate-900 italic tracking-tighter uppercase">
-              {appt.FinalDiagnosis || "General Medical Evaluation"}
-            </h2>
-          </div>
-
-          {/* --- MEDICINES --- */}
-          <div className="space-y-8">
-            {appt.Medicines?.map((med, i) => (
-              <div key={i} className="relative pl-6 border-l-4 border-emerald-500/10">
-                <div className="flex justify-between items-start mb-2">
-                  <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Prescription {i + 1}</p>
-                  <p className="text-[11px] font-bold text-slate-400">{med.StartDate} → {med.EndDate}</p>
-                </div>
-                <h3 className="text-2xl font-black text-slate-900 italic uppercase mb-2">{med.MedicineName}</h3>
-                <div className="flex gap-6 text-sm">
-                  <p><span className="font-black text-slate-400 uppercase text-[9px] mr-2">Dosage:</span>{med.Dosage}</p>
-                  <p><span className="font-black text-slate-400 uppercase text-[9px] mr-2">Freq:</span>{med.Frequency}</p>
-                </div>
-                {med.Notes && (
-                  <div className="mt-3 p-3 bg-slate-50 rounded-xl text-xs italic text-slate-600 border border-slate-100">
-                    " {med.Notes} "
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* --- FOOTER --- */}
-        <div className="px-8 py-8 border-t border-slate-50 flex justify-between items-center bg-white">
-          <div className="flex items-center gap-3">
-            <MdQrCode2 size={40} className="text-slate-300" />
-            <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">CuraAi Digital<br />ID Verified</span>
-          </div>
-          <div className="text-center">
-            <div className="font-serif italic text-xl border-b-2 border-slate-900 px-6 pb-1">Dr. {appt.DoctorName}</div>
-            <p className="text-[8px] font-black text-slate-900 uppercase mt-2">Authorized Signature</p>
-          </div>
-        </div>
-
-        {/* --- ACTION BAR --- */}
-        <div className="action-bar p-5 bg-slate-900">
-          <button
-            onClick={handleDownloadPDF}
-            className="w-full bg-emerald-500 hover:bg-emerald-400 text-white py-4 rounded-2xl font-black text-[10px] uppercase tracking-[0.3em] transition-all shadow-lg active:scale-[0.98]"
-          >
-            Finalize & Save as PDF
-          </button>
-        </div>
-      </motion.div>
-    </div>
-  );
-};
 
 const PatientReviewCard = ({ review }) => {
   if (!review) return null;
@@ -846,8 +523,6 @@ const PatientReviewCard = ({ review }) => {
               alt="patient"
             />
 
-            {/* Tooltip positioned perfectly above photo */}
-            
           </Link>
         </div>
 
